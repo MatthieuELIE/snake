@@ -1,23 +1,18 @@
-fn main() {
-    let sum = add(1, 2);
-    println!("{sum}");
-}
+use macroquad::prelude::*;
 
-fn add(left: i32, right: i32) -> i32 {
-    left + right
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn add_sums_two_numbers() {
-        assert_eq!(add(2, 3), 5);
+fn window_conf() -> Conf {
+    Conf {
+        window_title: "snake".to_string(),
+        window_width: 640,
+        window_height: 640,
+        ..Default::default()
     }
+}
 
-    #[test]
-    fn add_handles_negative_numbers() {
-        assert_eq!(add(-4, 1), -3);
+#[macroquad::main(window_conf)]
+async fn main() {
+    loop {
+        clear_background(RED);
+        next_frame().await;
     }
 }
