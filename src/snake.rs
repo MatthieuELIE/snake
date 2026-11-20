@@ -35,6 +35,14 @@ impl Snake {
     pub fn direction(&self) -> Direction {
         self.direction
     }
+
+    pub fn step(&self) -> Self {
+        let mut body = self.body.clone();
+        body.push_front(self.head().step(self.direction));
+        body.pop_back();
+
+        Self { body, ..*self }
+    }
 }
 
 #[cfg(test)]
@@ -92,5 +100,40 @@ mod tests {
         let snake = Snake::new(CENTER, 3, Direction::Up);
 
         assert_eq!(snake.direction(), Direction::Up);
+    }
+
+    #[test]
+    fn step_moves_the_head_one_cell_in_the_direction() {
+        let snake = Snake::new(CENTER, 3, Direction::Right);
+
+        let moved = snake.step();
+
+        assert_eq!(moved.head(), CENTER.step(Direction::Right));
+    }
+
+    #[test]
+    fn step_keeps_the_length_and_drops_the_tail() {
+        let snake = Snake::new(CENTER, 3, Direction::Right);
+
+        let moved = snake.step();
+
+        assert_eq!(moved.segments().len(), 3);
+        assert!(!moved.segments().contains(&Position { x: 8, y: 10 }));
+    }
+
+    #[test]
+    fn step_leaves_the_original_snake_unchanged() {
+        let snake = Snake::new(CENTER, 3, Direction::Right);
+
+        snake.step();
+
+        assert_eq!(
+            *snake.segments(),
+            [
+                Position { x: 10, y: 10 },
+                Position { x: 9, y: 10 },
+                Position { x: 8, y: 10 },
+            ]
+        );
     }
 }
