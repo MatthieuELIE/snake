@@ -37,11 +37,24 @@ impl Snake {
     }
 
     pub fn step(&self) -> Self {
-        let mut body = self.body.clone();
-        body.push_front(self.head().step(self.direction));
+        let mut body = self.advanced_body();
         body.pop_back();
 
         Self { body, ..*self }
+    }
+
+    pub fn grow(&self) -> Self {
+        Self {
+            body: self.advanced_body(),
+            ..*self
+        }
+    }
+
+    fn advanced_body(&self) -> VecDeque<Position> {
+        let mut body = self.body.clone();
+        body.push_front(self.head().step(self.direction));
+
+        body
     }
 }
 
@@ -135,5 +148,56 @@ mod tests {
                 Position { x: 8, y: 10 },
             ]
         );
+    }
+
+    #[test]
+    fn grow_adds_one_segment() {
+        let snake = Snake::new(CENTER, 3, Direction::Right);
+
+        let grown = snake.grow();
+
+        assert_eq!(grown.segments().len(), 4);
+    }
+
+    #[test]
+    fn grow_keeps_the_tail() {
+        let snake = Snake::new(CENTER, 3, Direction::Right);
+
+        let grown = snake.grow();
+
+        assert_eq!(
+            *grown.segments(),
+            [
+                Position { x: 11, y: 10 },
+                Position { x: 10, y: 10 },
+                Position { x: 9, y: 10 },
+                Position { x: 8, y: 10 },
+            ]
+        );
+    }
+
+    #[test]
+    fn grow_moves_the_head_like_step() {
+        for direction in ALL {
+            let snake = Snake::new(CENTER, 3, direction);
+
+            assert_eq!(snake.grow().head(), snake.step().head());
+        }
+    }
+
+    #[test]
+    fn grow_keeps_the_direction() {
+        let snake = Snake::new(CENTER, 3, Direction::Up);
+
+        assert_eq!(snake.grow().direction(), Direction::Up);
+    }
+
+    #[test]
+    fn grow_leaves_the_original_snake_unchanged() {
+        let snake = Snake::new(CENTER, 3, Direction::Right);
+
+        snake.grow();
+
+        assert_eq!(snake.segments().len(), 3);
     }
 }
