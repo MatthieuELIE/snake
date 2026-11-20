@@ -1,0 +1,174 @@
+use super::*;
+
+fn playing(snake: Snake, apple: Option<Position>, score: u32) -> Game {
+    Game {
+        snake,
+        apple,
+        score,
+        status: Status::Playing,
+    }
+}
+
+fn snake_heading_right_at(x: i32, y: i32) -> Snake {
+    Snake::new(Position { x, y }, 3, Direction::Right)
+}
+
+#[test]
+fn new_game_has_the_starting_snake() {
+    let game = Game::new();
+
+    assert_eq!(
+        *game.snake.segments(),
+        [
+            Position { x: 10, y: 10 },
+            Position { x: 9, y: 10 },
+            Position { x: 8, y: 10 },
+        ]
+    );
+    assert_eq!(game.snake.direction(), Direction::Right);
+}
+
+#[test]
+fn new_game_has_a_score_of_0_and_is_playing() {
+    let game = Game::new();
+
+    assert_eq!(game.score, 0);
+    assert_eq!(game.status, Status::Playing);
+}
+
+#[test]
+fn new_game_has_no_apple() {
+    assert_eq!(Game::new().apple, None);
+}
+
+#[test]
+fn tick_without_apple_moves_the_snake() {
+    let game = Game::new().tick();
+
+    assert_eq!(
+        *game.snake.segments(),
+        [
+            Position { x: 11, y: 10 },
+            Position { x: 10, y: 10 },
+            Position { x: 9, y: 10 },
+        ]
+    );
+    assert_eq!(game.score, 0);
+    assert_eq!(game.status, Status::Playing);
+}
+
+#[test]
+fn tick_beside_the_apple_keeps_the_apple_and_the_length() {
+    let apple = Some(Position { x: 5, y: 5 });
+
+    let game = playing(snake_heading_right_at(10, 10), apple, 4).tick();
+
+    assert_eq!(game.snake.segments().len(), 3);
+    assert_eq!(game.score, 4);
+    assert_eq!(game.apple, apple);
+}
+
+#[test]
+fn tick_onto_the_apple_grows_the_snake() {
+    let apple = Some(Position { x: 11, y: 10 });
+
+    let game = playing(snake_heading_right_at(10, 10), apple, 4).tick();
+
+    assert_eq!(
+        *game.snake.segments(),
+        [
+            Position { x: 11, y: 10 },
+            Position { x: 10, y: 10 },
+            Position { x: 9, y: 10 },
+            Position { x: 8, y: 10 },
+        ]
+    );
+}
+
+#[test]
+fn tick_onto_the_apple_adds_1_to_the_score_and_removes_the_apple() {
+    let apple = Some(Position { x: 11, y: 10 });
+
+    let game = playing(snake_heading_right_at(10, 10), apple, 4).tick();
+
+    assert_eq!(game.score, 5);
+    assert_eq!(game.apple, None);
+    assert_eq!(game.status, Status::Playing);
+}
+
+#[test]
+fn tick_onto_the_last_cell_of_the_grid_keeps_playing() {
+    let game = playing(snake_heading_right_at(18, 10), None, 0).tick();
+
+    assert_eq!(game.status, Status::Playing);
+}
+
+#[test]
+fn tick_into_the_right_wall_ends_the_game() {
+    let game = playing(snake_heading_right_at(19, 10), None, 0).tick();
+
+    assert_eq!(game.status, Status::Over);
+}
+
+#[test]
+fn game_over_keeps_the_snake_after_the_fatal_step() {
+    let game = playing(snake_heading_right_at(19, 10), None, 0).tick();
+
+    assert_eq!(game.snake.head(), Position { x: 20, y: 10 });
+}
+
+#[test]
+fn tick_into_the_top_wall_ends_the_game() {
+    let snake = Snake::new(Position { x: 10, y: 0 }, 3, Direction::Up);
+
+    let game = playing(snake, None, 0).tick();
+
+    assert_eq!(game.status, Status::Over);
+}
+
+#[test]
+fn tick_onto_the_snake_ends_the_game() {
+    let snake = Snake::new(Position { x: 10, y: 10 }, 5, Direction::Right)
+        .turn(Direction::Up)
+        .step()
+        .turn(Direction::Left)
+        .step()
+        .turn(Direction::Down);
+
+    let game = playing(snake, None, 0).tick();
+
+    assert_eq!(game.status, Status::Over);
+}
+
+#[test]
+fn tick_onto_the_cell_the_tail_leaves_keeps_playing() {
+    let snake = Snake::new(Position { x: 10, y: 10 }, 4, Direction::Right)
+        .turn(Direction::Up)
+        .step()
+        .turn(Direction::Left)
+        .step()
+        .turn(Direction::Down);
+
+    let game = playing(snake, None, 0).tick();
+
+    assert_eq!(game.status, Status::Playing);
+}
+
+#[test]
+fn tick_on_a_game_over_returns_it_unchanged() {
+    let apple = Some(Position { x: 3, y: 3 });
+    let game = Game {
+        snake: snake_heading_right_at(10, 10),
+        apple,
+        score: 7,
+        status: Status::Over,
+    };
+    let segments = game.snake.segments().clone();
+
+    let game = game.tick();
+
+    assert_eq!(*game.snake.segments(), segments);
+    assert_eq!(game.apple, apple);
+    assert_eq!(game.score, 7);
+    assert_eq!(game.status, Status::Over);
+}
