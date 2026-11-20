@@ -50,6 +50,20 @@ impl Snake {
         }
     }
 
+    pub fn turn(&self, direction: Direction) -> Self {
+        if direction == self.direction.opposite() {
+            return Self {
+                body: self.body.clone(),
+                ..*self
+            };
+        }
+
+        Self {
+            direction,
+            body: self.body.clone(),
+        }
+    }
+
     fn advanced_body(&self) -> VecDeque<Position> {
         let mut body = self.body.clone();
         body.push_front(self.head().step(self.direction));
@@ -199,5 +213,58 @@ mod tests {
         snake.grow();
 
         assert_eq!(snake.segments().len(), 3);
+    }
+
+    #[test]
+    fn turn_to_a_side_changes_the_direction() {
+        let snake = Snake::new(CENTER, 3, Direction::Right);
+
+        assert_eq!(snake.turn(Direction::Up).direction(), Direction::Up);
+        assert_eq!(snake.turn(Direction::Down).direction(), Direction::Down);
+    }
+
+    #[test]
+    fn turn_to_a_side_keeps_the_body() {
+        let snake = Snake::new(CENTER, 3, Direction::Right);
+
+        let turned = snake.turn(Direction::Up);
+
+        assert_eq!(turned.segments(), snake.segments());
+    }
+
+    #[test]
+    fn turned_snake_steps_in_the_new_direction() {
+        let snake = Snake::new(CENTER, 3, Direction::Right);
+
+        let moved = snake.turn(Direction::Up).step();
+
+        assert_eq!(moved.head(), CENTER.step(Direction::Up));
+    }
+
+    #[test]
+    fn turn_back_keeps_the_direction() {
+        for direction in ALL {
+            let snake = Snake::new(CENTER, 3, direction);
+
+            assert_eq!(snake.turn(direction.opposite()).direction(), direction);
+        }
+    }
+
+    #[test]
+    fn turn_back_keeps_the_body() {
+        let snake = Snake::new(CENTER, 3, Direction::Right);
+
+        let turned = snake.turn(Direction::Left);
+
+        assert_eq!(turned.segments(), snake.segments());
+    }
+
+    #[test]
+    fn turn_leaves_the_original_snake_unchanged() {
+        let snake = Snake::new(CENTER, 3, Direction::Right);
+
+        snake.turn(Direction::Up);
+
+        assert_eq!(snake.direction(), Direction::Right);
     }
 }
