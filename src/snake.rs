@@ -64,6 +64,18 @@ impl Snake {
         }
     }
 
+    pub fn hits_wall(&self, width: i32, height: i32) -> bool {
+        let head = self.head();
+
+        head.x < 0 || head.x >= width || head.y < 0 || head.y >= height
+    }
+
+    pub fn bites_itself(&self) -> bool {
+        let head = self.head();
+
+        self.body.iter().skip(1).any(|&p| p == head)
+    }
+
     fn advanced_body(&self) -> VecDeque<Position> {
         let mut body = self.body.clone();
         body.push_front(self.head().step(self.direction));
