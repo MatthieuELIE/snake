@@ -61,6 +61,20 @@ impl Game {
 
         next
     }
+
+    pub fn free_cells(&self) -> Vec<Position> {
+        (0..HEIGHT)
+            .flat_map(|y| (0..WIDTH).map(move |x| Position { x, y }))
+            .filter(|cell| !self.snake.segments().contains(cell))
+            .collect()
+    }
+
+    pub fn with_apple(self, apple: Position) -> Self {
+        Self {
+            apple: Some(apple),
+            ..self
+        }
+    }
 }
 
 impl Default for Game {

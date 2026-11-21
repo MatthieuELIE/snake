@@ -172,3 +172,40 @@ fn tick_on_a_game_over_returns_it_unchanged() {
     assert_eq!(game.score, 7);
     assert_eq!(game.status, Status::Over);
 }
+
+#[test]
+fn new_game_has_397_free_cells() {
+    assert_eq!(Game::new().free_cells().len(), 397);
+}
+
+#[test]
+fn free_cells_are_not_under_the_snake() {
+    let game = Game::new();
+
+    let free = game.free_cells();
+
+    assert!(game.snake.segments().iter().all(|s| !free.contains(s)));
+}
+
+#[test]
+fn with_apple_places_the_apple() {
+    let apple = Position { x: 3, y: 4 };
+
+    let game = Game::new().with_apple(apple);
+
+    assert_eq!(game.apple, Some(apple));
+}
+
+#[test]
+fn with_apple_keeps_the_rest_of_the_game() {
+    let old_apple = Some(Position { x: 1, y: 1 });
+    let game = playing(snake_heading_right_at(5, 7), old_apple, 4);
+    let segments = game.snake.segments().clone();
+
+    let game = game.with_apple(Position { x: 3, y: 4 });
+
+    assert_eq!(*game.snake.segments(), segments);
+    assert_eq!(game.snake.direction(), Direction::Right);
+    assert_eq!(game.score, 4);
+    assert_eq!(game.status, Status::Playing);
+}
