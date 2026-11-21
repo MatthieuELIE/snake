@@ -209,3 +209,23 @@ fn with_apple_keeps_the_rest_of_the_game() {
     assert_eq!(game.score, 4);
     assert_eq!(game.status, Status::Playing);
 }
+
+#[test]
+fn snake_lends_the_snake_of_the_game() {
+    let game = playing(snake_heading_right_at(5, 7), None, 0);
+
+    assert_eq!(game.snake().segments(), game.snake.segments());
+    assert_eq!(game.snake().direction(), Direction::Right);
+}
+
+#[test]
+fn apple_is_none_without_apple() {
+    assert_eq!(Game::new().apple(), None);
+}
+
+#[test]
+fn apple_returns_the_placed_apple() {
+    let apple = Position { x: 3, y: 4 };
+
+    assert_eq!(Game::new().with_apple(apple).apple(), Some(apple));
+}

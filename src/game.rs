@@ -75,6 +75,14 @@ impl Game {
             ..self
         }
     }
+
+    pub fn snake(&self) -> &Snake {
+        &self.snake
+    }
+
+    pub fn apple(&self) -> Option<Position> {
+        self.apple
+    }
 }
 
 impl Default for Game {

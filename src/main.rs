@@ -1,18 +1,24 @@
+mod render;
+
 use macroquad::prelude::*;
+
+use snake::game::Game;
 
 fn window_conf() -> Conf {
     Conf {
         window_title: "snake".to_string(),
-        window_width: 640,
-        window_height: 640,
+        window_width: render::WINDOW_WIDTH,
+        window_height: render::WINDOW_HEIGHT,
         ..Default::default()
     }
 }
 
 #[macroquad::main(window_conf)]
 async fn main() {
+    let game = Game::new();
+
     loop {
-        clear_background(RED);
+        render::draw(&game);
         next_frame().await;
     }
 }
