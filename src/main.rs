@@ -1,8 +1,11 @@
+mod input;
 mod render;
 
+use macroquad::miniquad::date;
 use macroquad::prelude::*;
 
 use snake::clock;
+use snake::direction::Direction;
 use snake::game::Game;
 
 fn window_conf() -> Conf {
@@ -16,8 +19,11 @@ fn window_conf() -> Conf {
 
 #[macroquad::main(window_conf)]
 async fn main() {
+    rand::srand(date::now() as u64);
+
     let mut game = Game::new();
     let mut elapsed: f32 = 0.0;
+    let mut wanted: Option<Direction> = None;
 
     loop {
         if game.apple().is_none() {
@@ -26,9 +32,17 @@ async fn main() {
             game = game.with_apple(free_cells[i]);
         }
 
+        if let Some(direction) = get_last_key_pressed().and_then(input::direction) {
+            wanted = Some(direction);
+        }
+
         let (due, rest) = clock::advance(elapsed, get_frame_time());
         elapsed = rest;
         if due {
+            if let Some(direction) = wanted {
+                game = game.turn(direction);
+            }
+
             game = game.tick();
         }
 

@@ -76,6 +76,13 @@ impl Game {
         }
     }
 
+    pub fn turn(self, direction: Direction) -> Self {
+        Self {
+            snake: self.snake.turn(direction),
+            ..self
+        }
+    }
+
     pub fn snake(&self) -> &Snake {
         &self.snake
     }

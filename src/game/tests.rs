@@ -211,6 +211,35 @@ fn with_apple_keeps_the_rest_of_the_game() {
 }
 
 #[test]
+fn turn_points_the_snake_to_the_direction() {
+    let game = Game::new().turn(Direction::Up);
+
+    assert_eq!(game.snake.direction(), Direction::Up);
+}
+
+#[test]
+fn turn_keeps_the_rest_of_the_game() {
+    let apple = Some(Position { x: 1, y: 1 });
+    let game = playing(snake_heading_right_at(5, 7), apple, 4);
+    let segments = game.snake.segments().clone();
+
+    let game = game.turn(Direction::Down);
+
+    assert_eq!(*game.snake.segments(), segments);
+    assert_eq!(game.apple, apple);
+    assert_eq!(game.score, 4);
+    assert_eq!(game.status, Status::Playing);
+}
+
+#[test]
+fn turn_to_the_opposite_then_tick_keeps_going_straight() {
+    let game = Game::new().turn(Direction::Left).tick();
+
+    assert_eq!(game.status, Status::Playing);
+    assert_eq!(game.snake.head(), Position { x: 11, y: 10 });
+}
+
+#[test]
 fn snake_lends_the_snake_of_the_game() {
     let game = playing(snake_heading_right_at(5, 7), None, 0);
 
