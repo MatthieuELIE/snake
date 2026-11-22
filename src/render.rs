@@ -1,12 +1,14 @@
 use macroquad::prelude::*;
 
-use snake::game::{Game, HEIGHT, WIDTH};
+use snake::game::{Game, HEIGHT, Status, WIDTH};
+use snake::hud;
 use snake::position::Position;
 
 const CELL: i32 = 32;
 const CELL_SIZE: f32 = CELL as f32;
 pub const WINDOW_WIDTH: i32 = WIDTH * CELL;
 pub const WINDOW_HEIGHT: i32 = HEIGHT * CELL;
+const FONT_SIZE: u16 = 18;
 
 pub fn draw(game: &Game) {
     for y in 0..HEIGHT {
@@ -25,6 +27,31 @@ pub fn draw(game: &Game) {
     }
 
     draw_cell(game.snake().head(), GREEN);
+
+    let score_text = hud::score_text(game.score());
+    let score_text_dimensions = measure_text(&score_text, None, FONT_SIZE, 1.0);
+
+    draw_text(
+        &score_text,
+        0.0,
+        score_text_dimensions.offset_y,
+        FONT_SIZE as f32,
+        WHITE,
+    );
+
+    if game.status() == Status::Over {
+        let game_over_text = hud::game_over_text(game.score());
+        let game_over_text_dimensions = measure_text(&game_over_text, None, FONT_SIZE, 1.0);
+
+        draw_text(
+            &game_over_text,
+            WINDOW_WIDTH as f32 / 2.0 - game_over_text_dimensions.width / 2.0,
+            WINDOW_HEIGHT as f32 / 2.0 - game_over_text_dimensions.height / 2.0
+                + game_over_text_dimensions.offset_y,
+            FONT_SIZE as f32,
+            YELLOW,
+        );
+    }
 }
 
 fn draw_cell(position: Position, color: Color) {

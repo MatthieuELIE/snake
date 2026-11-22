@@ -258,3 +258,27 @@ fn apple_returns_the_placed_apple() {
 
     assert_eq!(Game::new().with_apple(apple).apple(), Some(apple));
 }
+
+#[test]
+fn score_of_a_new_game_is_0() {
+    assert_eq!(Game::new().score(), 0);
+}
+
+#[test]
+fn score_returns_the_score_of_the_game() {
+    let game = playing(snake_heading_right_at(5, 7), None, 4);
+
+    assert_eq!(game.score(), 4);
+}
+
+#[test]
+fn status_of_a_new_game_is_playing() {
+    assert_eq!(Game::new().status(), Status::Playing);
+}
+
+#[test]
+fn status_is_over_after_a_tick_into_a_wall() {
+    let game = playing(snake_heading_right_at(19, 10), None, 0).tick();
+
+    assert_eq!(game.status(), Status::Over);
+}

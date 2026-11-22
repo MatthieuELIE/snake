@@ -90,6 +90,14 @@ impl Game {
     pub fn apple(&self) -> Option<Position> {
         self.apple
     }
+
+    pub fn score(&self) -> u32 {
+        self.score
+    }
+
+    pub fn status(&self) -> Status {
+        self.status
+    }
 }
 
 impl Default for Game {

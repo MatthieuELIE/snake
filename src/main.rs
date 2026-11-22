@@ -6,7 +6,7 @@ use macroquad::prelude::*;
 
 use snake::clock;
 use snake::direction::Direction;
-use snake::game::Game;
+use snake::game::{Game, Status};
 
 fn window_conf() -> Conf {
     Conf {
@@ -34,6 +34,11 @@ async fn main() {
 
         if let Some(direction) = get_last_key_pressed().and_then(input::direction) {
             wanted = Some(direction);
+        }
+
+        if is_key_pressed(KeyCode::Space) && game.status() == Status::Over {
+            game = Game::new();
+            wanted = None;
         }
 
         let (due, rest) = clock::advance(elapsed, get_frame_time());
