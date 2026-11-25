@@ -4,22 +4,23 @@ use snake::game::{Game, HEIGHT, Status, WIDTH};
 use snake::hud;
 use snake::position::Position;
 
+use crate::textures::Textures;
+
 const CELL: i32 = 32;
 const CELL_SIZE: f32 = CELL as f32;
 pub const WINDOW_WIDTH: i32 = WIDTH * CELL;
 pub const WINDOW_HEIGHT: i32 = HEIGHT * CELL;
 const FONT_SIZE: u16 = 18;
 
-pub fn draw(game: &Game) {
+pub fn draw(game: &Game, textures: &Textures) {
     for y in 0..HEIGHT {
         for x in 0..WIDTH {
-            let color = if (x + y) % 2 == 0 { GRAY } else { DARKGRAY };
-            draw_cell(Position { x, y }, color);
+            draw_sprite(Position { x, y }, &textures.background);
         }
     }
 
     if let Some(apple) = game.apple() {
-        draw_cell(apple, RED);
+        draw_sprite(apple, &textures.apple);
     }
 
     for &segment in game.snake().segments().iter().skip(1) {
@@ -58,6 +59,12 @@ fn draw_cell(position: Position, color: Color) {
     let (x, y) = cell_origin(position);
 
     draw_rectangle(x, y, CELL_SIZE, CELL_SIZE, color);
+}
+
+fn draw_sprite(position: Position, texture: &Texture2D) {
+    let (x, y) = cell_origin(position);
+
+    draw_texture(texture, x, y, WHITE);
 }
 
 fn cell_origin(position: Position) -> (f32, f32) {

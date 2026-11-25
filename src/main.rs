@@ -1,5 +1,8 @@
 mod input;
 mod render;
+mod textures;
+
+use std::process;
 
 use macroquad::miniquad::date;
 use macroquad::prelude::*;
@@ -20,6 +23,14 @@ fn window_conf() -> Conf {
 #[macroquad::main(window_conf)]
 async fn main() {
     rand::srand(date::now() as u64);
+
+    let textures = match textures::load().await {
+        Ok(textures) => textures,
+        Err(err) => {
+            eprintln!("{err}");
+            process::exit(1)
+        }
+    };
 
     let mut game = Game::new();
     let mut elapsed: f32 = 0.0;
@@ -51,7 +62,7 @@ async fn main() {
             game = game.tick();
         }
 
-        render::draw(&game);
+        render::draw(&game, &textures);
         next_frame().await;
     }
 }
