@@ -1,3 +1,5 @@
+use std::f32::consts::{FRAC_PI_2, PI};
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Direction {
     Up,
@@ -13,6 +15,15 @@ impl Direction {
             Self::Down => Self::Up,
             Self::Left => Self::Right,
             Self::Right => Self::Left,
+        }
+    }
+
+    pub fn angle(self) -> f32 {
+        match self {
+            Self::Up => FRAC_PI_2 * 3.0,
+            Self::Down => FRAC_PI_2,
+            Self::Left => PI,
+            Self::Right => 0.0,
         }
     }
 }

@@ -27,7 +27,11 @@ pub fn draw(game: &Game, textures: &Textures) {
         draw_cell(segment, DARKGREEN);
     }
 
-    draw_cell(game.snake().head(), GREEN);
+    draw_rotated_sprite(
+        game.snake().head(),
+        &textures.head,
+        game.snake().direction().angle(),
+    );
 
     let score_text = hud::score_text(game.score());
     let score_text_dimensions = measure_text(&score_text, None, FONT_SIZE, 1.0);
@@ -65,6 +69,21 @@ fn draw_sprite(position: Position, texture: &Texture2D) {
     let (x, y) = cell_origin(position);
 
     draw_texture(texture, x, y, WHITE);
+}
+
+fn draw_rotated_sprite(position: Position, texture: &Texture2D, rotation: f32) {
+    let (x, y) = cell_origin(position);
+
+    draw_texture_ex(
+        texture,
+        x,
+        y,
+        WHITE,
+        DrawTextureParams {
+            rotation,
+            ..Default::default()
+        },
+    );
 }
 
 fn cell_origin(position: Position) -> (f32, f32) {
