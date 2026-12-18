@@ -1,8 +1,8 @@
 use macroquad::prelude::*;
 
 use snake::game::{Game, HEIGHT, Status, WIDTH};
-use snake::hud;
 use snake::position::Position;
+use snake::{hud, piece};
 
 use crate::textures::Textures;
 
@@ -23,15 +23,28 @@ pub fn draw(game: &Game, textures: &Textures) {
         draw_sprite(apple, &textures.apple);
     }
 
-    for &segment in game.snake().segments().iter().skip(1) {
+    let snake = game.snake();
+    let segments = snake
+        .segments()
+        .iter()
+        .skip(1)
+        .take(snake.segments().len().saturating_sub(2));
+
+    for &segment in segments {
         draw_cell(segment, DARKGREEN);
     }
 
-    draw_rotated_sprite(
-        game.snake().head(),
-        &textures.head,
-        game.snake().direction().angle(),
-    );
+    if let Some(direction) = piece::tail_direction(snake) {
+        let tail = snake
+            .segments()
+            .back()
+            .copied()
+            .expect("a snake with a tail direction has a tail");
+
+        draw_rotated_sprite(tail, &textures.tail, direction.angle());
+    }
+
+    draw_rotated_sprite(snake.head(), &textures.head, snake.direction().angle());
 
     let score_text = hud::score_text(game.score());
     let score_text_dimensions = measure_text(&score_text, None, FONT_SIZE, 1.0);
