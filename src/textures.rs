@@ -5,6 +5,8 @@ pub struct Textures {
     pub background: Texture2D,
     pub head: Texture2D,
     pub tail: Texture2D,
+    pub body: Texture2D,
+    pub corner: Texture2D,
 }
 
 pub async fn load() -> Result<Textures, macroquad::Error> {
@@ -12,12 +14,16 @@ pub async fn load() -> Result<Textures, macroquad::Error> {
     let background = load_pixel_art("assets/background.png").await?;
     let head = load_pixel_art("assets/head.png").await?;
     let tail = load_pixel_art("assets/tail.png").await?;
+    let body = load_pixel_art("assets/body.png").await?;
+    let corner = load_pixel_art("assets/corner.png").await?;
 
     Ok(Textures {
         apple,
         background,
         head,
         tail,
+        body,
+        corner,
     })
 }
 

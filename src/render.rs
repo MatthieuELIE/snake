@@ -1,8 +1,9 @@
 use macroquad::prelude::*;
 
 use snake::game::{Game, HEIGHT, Status, WIDTH};
+use snake::hud;
+use snake::piece::{self, Piece};
 use snake::position::Position;
-use snake::{hud, piece};
 
 use crate::textures::Textures;
 
@@ -24,14 +25,14 @@ pub fn draw(game: &Game, textures: &Textures) {
     }
 
     let snake = game.snake();
-    let segments = snake
-        .segments()
-        .iter()
-        .skip(1)
-        .take(snake.segments().len().saturating_sub(2));
 
-    for &segment in segments {
-        draw_cell(segment, DARKGREEN);
+    for (position, piece) in piece::body_pieces(snake) {
+        let (texture, rotation) = match piece {
+            Piece::Straight(angle) => (&textures.body, angle),
+            Piece::Corner(angle) => (&textures.corner, angle),
+        };
+
+        draw_rotated_sprite(position, texture, rotation);
     }
 
     if let Some(direction) = piece::tail_direction(snake) {
@@ -70,12 +71,6 @@ pub fn draw(game: &Game, textures: &Textures) {
             YELLOW,
         );
     }
-}
-
-fn draw_cell(position: Position, color: Color) {
-    let (x, y) = cell_origin(position);
-
-    draw_rectangle(x, y, CELL_SIZE, CELL_SIZE, color);
 }
 
 fn draw_sprite(position: Position, texture: &Texture2D) {
