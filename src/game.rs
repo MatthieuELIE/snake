@@ -1,3 +1,5 @@
+use std::collections::VecDeque;
+
 use crate::direction::Direction;
 use crate::position::Position;
 use crate::snake::Snake;
@@ -17,7 +19,7 @@ pub struct Game {
     apple: Option<Position>,
     score: u32,
     status: Status,
-    wanted: Option<Direction>,
+    wanted: VecDeque<Direction>,
 }
 
 impl Game {
@@ -34,7 +36,7 @@ impl Game {
             apple: None,
             score: 0,
             status: Status::Playing,
-            wanted: None,
+            wanted: VecDeque::new(),
         }
     }
 
@@ -46,16 +48,13 @@ impl Game {
         self
     }
 
-    pub fn tick(self) -> Self {
+    pub fn tick(mut self) -> Self {
         if self.status == Status::Over || self.status == Status::Won {
             return self;
         }
 
-        let game = match self.wanted {
-            Some(direction) => Self {
-                wanted: None,
-                ..self.turn(direction)
-            },
+        let game = match self.wanted.pop_front() {
+            Some(direction) => self.turn(direction),
             None => self,
         };
 
@@ -123,11 +122,19 @@ impl Game {
         }
     }
 
-    pub fn want(self, direction: Direction) -> Self {
-        Self {
-            wanted: Some(direction),
-            ..self
+    pub fn want(mut self, direction: Direction) -> Self {
+        let last = self
+            .wanted
+            .back()
+            .copied()
+            .unwrap_or(self.snake.direction());
+        if direction == last || direction == last.opposite() {
+            return self;
         }
+
+        self.wanted.push_back(direction);
+
+        self
     }
 
     pub fn snake(&self) -> &Snake {
