@@ -6,11 +6,11 @@ fn playing(snake: Snake, apple: Option<Position>, score: u32) -> Game {
         apple,
         score,
         status: Status::Playing,
-        wanted: None,
+        wanted: VecDeque::new(),
     }
 }
 
-fn over(snake: Snake, wanted: Option<Direction>) -> Game {
+fn over(snake: Snake, wanted: VecDeque<Direction>) -> Game {
     Game {
         snake,
         apple: None,
@@ -26,7 +26,7 @@ fn won() -> Game {
         apple: None,
         score: 397,
         status: Status::Won,
-        wanted: None,
+        wanted: VecDeque::new(),
     }
 }
 
@@ -274,7 +274,7 @@ fn tick_on_a_game_over_returns_it_unchanged() {
         apple,
         score: 7,
         status: Status::Over,
-        wanted: None,
+        wanted: VecDeque::new(),
     };
     let segments = game.snake.segments().clone();
 
@@ -354,7 +354,7 @@ fn turn_to_the_opposite_then_tick_keeps_going_straight() {
 
 #[test]
 fn turn_on_a_game_over_keeps_the_direction() {
-    let game = over(snake_heading_right_at(10, 10), None).turn(Direction::Up);
+    let game = over(snake_heading_right_at(10, 10), VecDeque::new()).turn(Direction::Up);
 
     assert_eq!(game.snake.direction(), Direction::Right);
 }
@@ -364,7 +364,53 @@ fn want_keeps_the_direction_until_the_tick() {
     let game = Game::new().want(Direction::Up);
 
     assert_eq!(game.snake.direction(), Direction::Right);
-    assert_eq!(game.wanted, Some(Direction::Up));
+    assert_eq!(game.wanted, [Direction::Up]);
+}
+
+#[test]
+fn two_turns_wanted_between_two_ticks_are_played_on_two_ticks_in_order() {
+    let game = Game::new().want(Direction::Up).want(Direction::Left);
+
+    let game = game.tick();
+    assert_eq!(game.snake.direction(), Direction::Up);
+    assert_eq!(game.snake.head(), Position { x: 10, y: 9 });
+
+    let game = game.tick();
+    assert_eq!(game.snake.direction(), Direction::Left);
+    assert_eq!(game.snake.head(), Position { x: 9, y: 9 });
+}
+
+#[test]
+fn tick_without_a_wanted_turn_keeps_the_direction() {
+    let game = Game::new().want(Direction::Up).tick().tick();
+
+    assert_eq!(game.snake.direction(), Direction::Up);
+    assert_eq!(game.snake.head(), Position { x: 10, y: 8 });
+}
+
+#[test]
+fn a_wanted_u_turn_is_ignored_without_delaying_the_next_turn() {
+    let game = Game::new().want(Direction::Left).want(Direction::Up).tick();
+
+    assert_eq!(game.snake.direction(), Direction::Up);
+    assert_eq!(game.snake.head(), Position { x: 10, y: 9 });
+}
+
+#[test]
+fn a_u_turn_from_the_last_wanted_turn_is_ignored() {
+    let game = Game::new().want(Direction::Up).want(Direction::Down);
+
+    assert_eq!(game.wanted, [Direction::Up]);
+}
+
+#[test]
+fn wanting_the_current_direction_does_not_delay_the_next_turn() {
+    let game = Game::new()
+        .want(Direction::Right)
+        .want(Direction::Up)
+        .tick();
+
+    assert_eq!(game.snake.direction(), Direction::Up);
 }
 
 #[test]
@@ -379,18 +425,22 @@ fn tick_turns_to_the_wanted_direction_then_steps() {
 fn tick_forgets_the_wanted_direction() {
     let game = Game::new().want(Direction::Up).tick();
 
-    assert_eq!(game.wanted, None);
+    assert!(game.wanted.is_empty());
 }
 
 #[test]
 fn restart_on_a_game_over_starts_a_new_game_without_wanted_direction() {
-    let game = over(snake_heading_right_at(19, 3), Some(Direction::Up)).restart();
+    let game = over(
+        snake_heading_right_at(19, 3),
+        VecDeque::from([Direction::Up]),
+    )
+    .restart();
 
     assert_eq!(*game.snake.segments(), *Game::new().snake.segments());
     assert_eq!(game.snake.direction(), Direction::Right);
     assert_eq!(game.score, 0);
     assert_eq!(game.status, Status::Playing);
-    assert_eq!(game.wanted, None);
+    assert!(game.wanted.is_empty());
 }
 
 #[test]
@@ -403,7 +453,7 @@ fn restart_while_playing_keeps_the_game() {
     assert_eq!(*game.snake.segments(), segments);
     assert_eq!(game.score, 4);
     assert_eq!(game.status, Status::Playing);
-    assert_eq!(game.wanted, Some(Direction::Up));
+    assert_eq!(game.wanted, [Direction::Up]);
 }
 
 #[test]
