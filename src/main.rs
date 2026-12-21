@@ -8,8 +8,7 @@ use macroquad::miniquad::date;
 use macroquad::prelude::*;
 
 use snake::clock;
-use snake::direction::Direction;
-use snake::game::{Game, Status};
+use snake::game::Game;
 
 fn window_conf() -> Conf {
     Conf {
@@ -20,21 +19,23 @@ fn window_conf() -> Conf {
     }
 }
 
-#[macroquad::main(window_conf)]
-async fn main() {
-    rand::srand(date::now() as u64);
-
-    let textures = match textures::load().await {
+async fn load_textures_or_exit() -> textures::Textures {
+    match textures::load().await {
         Ok(textures) => textures,
         Err(err) => {
             eprintln!("{err}");
             process::exit(1)
         }
-    };
+    }
+}
 
+#[macroquad::main(window_conf)]
+async fn main() {
+    rand::srand(date::now() as u64);
+
+    let textures = load_textures_or_exit().await;
     let mut game = Game::new();
     let mut elapsed: f32 = 0.0;
-    let mut wanted: Option<Direction> = None;
 
     loop {
         if game.apple().is_none() {
@@ -44,21 +45,16 @@ async fn main() {
         }
 
         if let Some(direction) = get_last_key_pressed().and_then(input::direction) {
-            wanted = Some(direction);
+            game = game.want(direction);
         }
 
-        if is_key_pressed(KeyCode::Space) && game.status() == Status::Over {
-            game = Game::new();
-            wanted = None;
+        if is_key_pressed(KeyCode::Space) {
+            game = game.restart();
         }
 
         let (due, rest) = clock::advance(elapsed, get_frame_time());
         elapsed = rest;
         if due {
-            if let Some(direction) = wanted {
-                game = game.turn(direction);
-            }
-
             game = game.tick();
         }
 

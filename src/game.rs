@@ -16,6 +16,7 @@ pub struct Game {
     apple: Option<Position>,
     score: u32,
     status: Status,
+    wanted: Option<Direction>,
 }
 
 impl Game {
@@ -32,7 +33,16 @@ impl Game {
             apple: None,
             score: 0,
             status: Status::Playing,
+            wanted: None,
         }
+    }
+
+    pub fn restart(self) -> Self {
+        if self.status == Status::Over {
+            return Self::new();
+        }
+
+        self
     }
 
     pub fn tick(self) -> Self {
@@ -40,16 +50,24 @@ impl Game {
             return self;
         }
 
-        let snake = self.snake.step();
-        let next = if self.apple == Some(snake.head()) {
+        let game = match self.wanted {
+            Some(direction) => Self {
+                wanted: None,
+                ..self.turn(direction)
+            },
+            None => self,
+        };
+
+        let snake = game.snake.step();
+        let next = if game.apple == Some(snake.head()) {
             Self {
-                snake: self.snake.grow(),
+                snake: game.snake.grow(),
                 apple: None,
-                score: self.score + 1,
-                ..self
+                score: game.score + 1,
+                ..game
             }
         } else {
-            Self { snake, ..self }
+            Self { snake, ..game }
         };
 
         if next.snake.hits_wall(WIDTH, HEIGHT) || next.snake.bites_itself() {
@@ -77,8 +95,19 @@ impl Game {
     }
 
     pub fn turn(self, direction: Direction) -> Self {
+        if self.status == Status::Over {
+            return self;
+        }
+
         Self {
             snake: self.snake.turn(direction),
+            ..self
+        }
+    }
+
+    pub fn want(self, direction: Direction) -> Self {
+        Self {
+            wanted: Some(direction),
             ..self
         }
     }

@@ -6,6 +6,17 @@ fn playing(snake: Snake, apple: Option<Position>, score: u32) -> Game {
         apple,
         score,
         status: Status::Playing,
+        wanted: None,
+    }
+}
+
+fn over(snake: Snake, wanted: Option<Direction>) -> Game {
+    Game {
+        snake,
+        apple: None,
+        score: 7,
+        status: Status::Over,
+        wanted,
     }
 }
 
@@ -162,6 +173,7 @@ fn tick_on_a_game_over_returns_it_unchanged() {
         apple,
         score: 7,
         status: Status::Over,
+        wanted: None,
     };
     let segments = game.snake.segments().clone();
 
@@ -237,6 +249,60 @@ fn turn_to_the_opposite_then_tick_keeps_going_straight() {
 
     assert_eq!(game.status, Status::Playing);
     assert_eq!(game.snake.head(), Position { x: 11, y: 10 });
+}
+
+#[test]
+fn turn_on_a_game_over_keeps_the_direction() {
+    let game = over(snake_heading_right_at(10, 10), None).turn(Direction::Up);
+
+    assert_eq!(game.snake.direction(), Direction::Right);
+}
+
+#[test]
+fn want_keeps_the_direction_until_the_tick() {
+    let game = Game::new().want(Direction::Up);
+
+    assert_eq!(game.snake.direction(), Direction::Right);
+    assert_eq!(game.wanted, Some(Direction::Up));
+}
+
+#[test]
+fn tick_turns_to_the_wanted_direction_then_steps() {
+    let game = Game::new().want(Direction::Up).tick();
+
+    assert_eq!(game.snake.direction(), Direction::Up);
+    assert_eq!(game.snake.head(), Position { x: 10, y: 9 });
+}
+
+#[test]
+fn tick_forgets_the_wanted_direction() {
+    let game = Game::new().want(Direction::Up).tick();
+
+    assert_eq!(game.wanted, None);
+}
+
+#[test]
+fn restart_on_a_game_over_starts_a_new_game_without_wanted_direction() {
+    let game = over(snake_heading_right_at(19, 3), Some(Direction::Up)).restart();
+
+    assert_eq!(*game.snake.segments(), *Game::new().snake.segments());
+    assert_eq!(game.snake.direction(), Direction::Right);
+    assert_eq!(game.score, 0);
+    assert_eq!(game.status, Status::Playing);
+    assert_eq!(game.wanted, None);
+}
+
+#[test]
+fn restart_while_playing_keeps_the_game() {
+    let game = playing(snake_heading_right_at(5, 7), None, 4).want(Direction::Up);
+    let segments = game.snake.segments().clone();
+
+    let game = game.restart();
+
+    assert_eq!(*game.snake.segments(), segments);
+    assert_eq!(game.score, 4);
+    assert_eq!(game.status, Status::Playing);
+    assert_eq!(game.wanted, Some(Direction::Up));
 }
 
 #[test]
