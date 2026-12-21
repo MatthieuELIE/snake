@@ -9,6 +9,7 @@ pub const HEIGHT: i32 = 20;
 pub enum Status {
     Playing,
     Over,
+    Won,
 }
 
 pub struct Game {
@@ -38,7 +39,7 @@ impl Game {
     }
 
     pub fn restart(self) -> Self {
-        if self.status == Status::Over {
+        if self.status == Status::Over || self.status == Status::Won {
             return Self::new();
         }
 
@@ -46,7 +47,7 @@ impl Game {
     }
 
     pub fn tick(self) -> Self {
-        if self.status == Status::Over {
+        if self.status == Status::Over || self.status == Status::Won {
             return self;
         }
 
@@ -80,14 +81,31 @@ impl Game {
         next
     }
 
-    pub fn free_cells(&self) -> Vec<Position> {
+    pub fn place_apple(self, pick: impl Fn(usize) -> usize) -> Self {
+        if self.apple.is_some() {
+            return self;
+        }
+
+        let free_cells = self.free_cells();
+        if free_cells.is_empty() {
+            return Self {
+                status: Status::Won,
+                ..self
+            };
+        }
+
+        let apple = free_cells[pick(free_cells.len())];
+        self.with_apple(apple)
+    }
+
+    fn free_cells(&self) -> Vec<Position> {
         (0..HEIGHT)
             .flat_map(|y| (0..WIDTH).map(move |x| Position { x, y }))
             .filter(|cell| !self.snake.segments().contains(cell))
             .collect()
     }
 
-    pub fn with_apple(self, apple: Position) -> Self {
+    fn with_apple(self, apple: Position) -> Self {
         Self {
             apple: Some(apple),
             ..self
@@ -95,7 +113,7 @@ impl Game {
     }
 
     pub fn turn(self, direction: Direction) -> Self {
-        if self.status == Status::Over {
+        if self.status == Status::Over || self.status == Status::Won {
             return self;
         }
 

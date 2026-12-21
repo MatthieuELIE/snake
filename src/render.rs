@@ -58,15 +58,20 @@ pub fn draw(game: &Game, textures: &Textures) {
         WHITE,
     );
 
-    if game.status() == Status::Over {
-        let game_over_text = hud::game_over_text(game.score());
-        let game_over_text_dimensions = measure_text(&game_over_text, None, FONT_SIZE, 1.0);
+    let end_text = match game.status() {
+        Status::Playing => None,
+        Status::Over => Some(hud::game_over_text(game.score())),
+        Status::Won => Some(hud::won_text(game.score())),
+    };
+
+    if let Some(end_text) = end_text {
+        let end_text_dimensions = measure_text(&end_text, None, FONT_SIZE, 1.0);
 
         draw_text(
-            &game_over_text,
-            WINDOW_WIDTH as f32 / 2.0 - game_over_text_dimensions.width / 2.0,
-            WINDOW_HEIGHT as f32 / 2.0 - game_over_text_dimensions.height / 2.0
-                + game_over_text_dimensions.offset_y,
+            &end_text,
+            WINDOW_WIDTH as f32 / 2.0 - end_text_dimensions.width / 2.0,
+            WINDOW_HEIGHT as f32 / 2.0 - end_text_dimensions.height / 2.0
+                + end_text_dimensions.offset_y,
             FONT_SIZE as f32,
             YELLOW,
         );

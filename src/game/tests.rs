@@ -20,8 +20,109 @@ fn over(snake: Snake, wanted: Option<Direction>) -> Game {
     }
 }
 
+fn won() -> Game {
+    Game {
+        snake: snake_covering_the_grid(),
+        apple: None,
+        score: 397,
+        status: Status::Won,
+        wanted: None,
+    }
+}
+
 fn snake_heading_right_at(x: i32, y: i32) -> Snake {
     Snake::new(Position { x, y }, 3, Direction::Right)
+}
+
+fn direction_along_row(y: i32) -> Direction {
+    if y % 2 == 0 {
+        Direction::Right
+    } else {
+        Direction::Left
+    }
+}
+
+fn snake_covering_the_grid() -> Snake {
+    let mut snake = Snake::new(Position { x: 0, y: 0 }, 1, Direction::Right);
+    for y in 0..HEIGHT {
+        if y > 0 {
+            snake = snake.turn(Direction::Down).grow();
+        }
+
+        snake = snake.turn(direction_along_row(y));
+        for _ in 1..WIDTH {
+            snake = snake.grow();
+        }
+    }
+
+    snake
+}
+
+#[test]
+fn snake_covering_the_grid_leaves_no_free_cell() {
+    let game = playing(snake_covering_the_grid(), None, 397);
+
+    assert!(game.free_cells().is_empty());
+}
+
+#[test]
+fn place_apple_puts_the_apple_on_the_free_cell_the_pick_chooses() {
+    let game = Game::new().place_apple(|_| 2);
+
+    assert_eq!(game.apple, Some(Position { x: 2, y: 0 }));
+}
+
+#[test]
+fn place_apple_picks_among_every_free_cell() {
+    let game = Game::new().place_apple(|free| free - 1);
+
+    assert_eq!(game.apple, Some(Position { x: 19, y: 19 }));
+}
+
+#[test]
+fn place_apple_keeps_the_apple_of_the_game_without_picking() {
+    let apple = Some(Position { x: 1, y: 1 });
+
+    let game = playing(snake_heading_right_at(5, 7), apple, 4).place_apple(|_| unreachable!());
+
+    assert_eq!(game.apple, apple);
+    assert_eq!(game.status, Status::Playing);
+}
+
+#[test]
+fn place_apple_on_a_full_grid_wins_the_game_without_picking() {
+    let game = playing(snake_covering_the_grid(), None, 397).place_apple(|_| unreachable!());
+
+    assert_eq!(game.status, Status::Won);
+    assert_eq!(game.apple, None);
+}
+
+#[test]
+fn tick_on_a_won_game_returns_it_unchanged() {
+    let game = won();
+    let segments = game.snake.segments().clone();
+
+    let game = game.tick();
+
+    assert_eq!(*game.snake.segments(), segments);
+    assert_eq!(game.score, 397);
+    assert_eq!(game.status, Status::Won);
+}
+
+#[test]
+fn turn_on_a_won_game_keeps_the_direction() {
+    let game = won().turn(Direction::Up);
+
+    assert_eq!(game.snake.direction(), Direction::Left);
+}
+
+#[test]
+fn restart_on_a_won_game_starts_a_new_game() {
+    let game = won().restart();
+
+    assert_eq!(*game.snake.segments(), *Game::new().snake.segments());
+    assert_eq!(game.score, 0);
+    assert_eq!(game.status, Status::Playing);
 }
 
 #[test]

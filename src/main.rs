@@ -38,11 +38,7 @@ async fn main() {
     let mut elapsed: f32 = 0.0;
 
     loop {
-        if game.apple().is_none() {
-            let free_cells = game.free_cells();
-            let i = rand::gen_range(0, free_cells.len());
-            game = game.with_apple(free_cells[i]);
-        }
+        game = game.place_apple(|free| rand::gen_range(0, free));
 
         if let Some(direction) = get_last_key_pressed().and_then(input::direction) {
             game = game.want(direction);
