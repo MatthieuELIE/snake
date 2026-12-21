@@ -55,14 +55,20 @@ fn same_cell_has_no_direction() {
 fn tail_of_a_straight_snake_leads_to_its_neighbour() {
     let snake = Snake::new(CENTER, 3, Direction::Right);
 
-    assert_eq!(tail_direction(&snake), Some(Direction::Right));
+    assert_eq!(
+        tail_piece(&snake),
+        Some((Position { x: 8, y: 10 }, Direction::Right))
+    );
 }
 
 #[test]
 fn tail_of_a_long_snake_leads_to_its_neighbour() {
     let snake = Snake::new(CENTER, 5, Direction::Right);
 
-    assert_eq!(tail_direction(&snake), Some(Direction::Right));
+    assert_eq!(
+        tail_piece(&snake),
+        Some((Position { x: 6, y: 10 }, Direction::Right))
+    );
 }
 
 #[test]
@@ -72,7 +78,7 @@ fn tail_follows_the_turn_once_the_body_has_passed_it() {
         .step()
         .step();
 
-    assert_eq!(tail_direction(&snake), Some(Direction::Down));
+    assert_eq!(tail_piece(&snake), Some((CENTER, Direction::Down)));
 }
 
 #[test]
@@ -81,14 +87,17 @@ fn tail_keeps_its_direction_until_the_turn_reaches_it() {
         .turn(Direction::Down)
         .step();
 
-    assert_eq!(tail_direction(&snake), Some(Direction::Right));
+    assert_eq!(
+        tail_piece(&snake),
+        Some((Position { x: 9, y: 10 }, Direction::Right))
+    );
 }
 
 #[test]
-fn one_cell_snake_has_no_tail_direction() {
+fn one_cell_snake_has_no_tail_piece() {
     let snake = Snake::new(CENTER, 1, Direction::Right);
 
-    assert_eq!(tail_direction(&snake), None);
+    assert_eq!(tail_piece(&snake), None);
 }
 
 fn close(a: f32, b: f32) -> bool {
@@ -209,4 +218,71 @@ fn one_cell_snake_has_no_body_piece() {
     let snake = Snake::new(CENTER, 1, Direction::Right);
 
     assert_body_pieces(&snake, &[]);
+}
+
+#[test]
+fn sprites_of_a_straight_snake_are_body_tail_then_head() {
+    let snake = Snake::new(CENTER, 3, Direction::Right);
+
+    assert_eq!(
+        sprites(&snake),
+        [
+            (Sprite::Body, Position { x: 9, y: 10 }, 0.0),
+            (Sprite::Tail, Position { x: 8, y: 10 }, 0.0),
+            (Sprite::Head, CENTER, 0.0),
+        ]
+    );
+}
+
+#[test]
+fn sprites_give_the_corner_sprite_and_its_angle() {
+    let snake = Snake::new(CENTER, 3, Direction::Right)
+        .turn(Direction::Up)
+        .step();
+
+    assert_eq!(
+        sprites(&snake),
+        [
+            (Sprite::Corner, CENTER, FRAC_PI_2),
+            (Sprite::Tail, Position { x: 9, y: 10 }, 0.0),
+            (Sprite::Head, Position { x: 10, y: 9 }, FRAC_PI_2 * 3.0),
+        ]
+    );
+}
+
+#[test]
+fn sprites_give_the_vertical_body_its_angle() {
+    let snake = Snake::new(CENTER, 3, Direction::Down);
+
+    assert_eq!(
+        sprites(&snake)[0],
+        (Sprite::Body, Position { x: 10, y: 9 }, FRAC_PI_2)
+    );
+}
+
+#[test]
+fn sprites_turn_the_tail_toward_its_neighbour() {
+    let snake = Snake::new(CENTER, 3, Direction::Left);
+
+    assert_eq!(
+        sprites(&snake)[1],
+        (Sprite::Tail, Position { x: 12, y: 10 }, PI)
+    );
+}
+
+#[test]
+fn sprites_turn_the_head_to_the_direction_of_the_snake() {
+    let snake = Snake::new(CENTER, 3, Direction::Down);
+
+    assert_eq!(
+        sprites(&snake).last(),
+        Some(&(Sprite::Head, CENTER, FRAC_PI_2))
+    );
+}
+
+#[test]
+fn sprites_of_a_one_cell_snake_are_only_the_head() {
+    let snake = Snake::new(CENTER, 1, Direction::Right);
+
+    assert_eq!(sprites(&snake), [(Sprite::Head, CENTER, 0.0)]);
 }
