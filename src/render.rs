@@ -2,8 +2,9 @@ use macroquad::prelude::*;
 
 use snake::game::{Game, HEIGHT, Status, WIDTH};
 use snake::hud;
-use snake::piece::{self, Piece};
+use snake::piece::{self, Sprite};
 use snake::position::Position;
+use snake::snake::Snake;
 
 use crate::textures::Textures;
 
@@ -14,6 +15,16 @@ pub const WINDOW_HEIGHT: i32 = HEIGHT * CELL;
 const FONT_SIZE: u16 = 18;
 
 pub fn draw(game: &Game, textures: &Textures) {
+    draw_board(game, textures);
+    draw_snake(game.snake(), textures);
+    draw_score(game.score());
+
+    if let Some(text) = end_text(game.status(), game.score()) {
+        draw_centered_text(&text);
+    }
+}
+
+fn draw_board(game: &Game, textures: &Textures) {
     for y in 0..HEIGHT {
         for x in 0..WIDTH {
             draw_sprite(Position { x, y }, &textures.background);
@@ -23,59 +34,48 @@ pub fn draw(game: &Game, textures: &Textures) {
     if let Some(apple) = game.apple() {
         draw_sprite(apple, &textures.apple);
     }
+}
 
-    let snake = game.snake();
-
-    for (position, piece) in piece::body_pieces(snake) {
-        let (texture, rotation) = match piece {
-            Piece::Straight(angle) => (&textures.body, angle),
-            Piece::Corner(angle) => (&textures.corner, angle),
-        };
-
-        draw_rotated_sprite(position, texture, rotation);
+fn draw_snake(snake: &Snake, textures: &Textures) {
+    for (sprite, position, rotation) in piece::sprites(snake) {
+        draw_rotated_sprite(position, texture(textures, sprite), rotation);
     }
+}
 
-    if let Some(direction) = piece::tail_direction(snake) {
-        let tail = snake
-            .segments()
-            .back()
-            .copied()
-            .expect("a snake with a tail direction has a tail");
-
-        draw_rotated_sprite(tail, &textures.tail, direction.angle());
+fn texture(textures: &Textures, sprite: Sprite) -> &Texture2D {
+    match sprite {
+        Sprite::Head => &textures.head,
+        Sprite::Body => &textures.body,
+        Sprite::Corner => &textures.corner,
+        Sprite::Tail => &textures.tail,
     }
+}
 
-    draw_rotated_sprite(snake.head(), &textures.head, snake.direction().angle());
+fn draw_score(score: u32) {
+    let text = hud::score_text(score);
+    let dimensions = measure_text(&text, None, FONT_SIZE, 1.0);
 
-    let score_text = hud::score_text(game.score());
-    let score_text_dimensions = measure_text(&score_text, None, FONT_SIZE, 1.0);
+    draw_text(&text, 0.0, dimensions.offset_y, FONT_SIZE as f32, WHITE);
+}
+
+fn end_text(status: Status, score: u32) -> Option<String> {
+    match status {
+        Status::Playing => None,
+        Status::Over => Some(hud::game_over_text(score)),
+        Status::Won => Some(hud::won_text(score)),
+    }
+}
+
+fn draw_centered_text(text: &str) {
+    let dimensions = measure_text(text, None, FONT_SIZE, 1.0);
 
     draw_text(
-        &score_text,
-        0.0,
-        score_text_dimensions.offset_y,
+        text,
+        WINDOW_WIDTH as f32 / 2.0 - dimensions.width / 2.0,
+        WINDOW_HEIGHT as f32 / 2.0 - dimensions.height / 2.0 + dimensions.offset_y,
         FONT_SIZE as f32,
-        WHITE,
+        YELLOW,
     );
-
-    let end_text = match game.status() {
-        Status::Playing => None,
-        Status::Over => Some(hud::game_over_text(game.score())),
-        Status::Won => Some(hud::won_text(game.score())),
-    };
-
-    if let Some(end_text) = end_text {
-        let end_text_dimensions = measure_text(&end_text, None, FONT_SIZE, 1.0);
-
-        draw_text(
-            &end_text,
-            WINDOW_WIDTH as f32 / 2.0 - end_text_dimensions.width / 2.0,
-            WINDOW_HEIGHT as f32 / 2.0 - end_text_dimensions.height / 2.0
-                + end_text_dimensions.offset_y,
-            FONT_SIZE as f32,
-            YELLOW,
-        );
-    }
 }
 
 fn draw_sprite(position: Position, texture: &Texture2D) {

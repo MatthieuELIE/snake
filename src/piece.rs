@@ -17,15 +17,15 @@ pub fn direction_between(from: Position, to: Position) -> Option<Direction> {
     }
 }
 
-/// Direction from the tail to the segment before it, the opposite of where the tail points; `None` for a one-cell snake.
-pub fn tail_direction(snake: &Snake) -> Option<Direction> {
+/// The tail's cell, with the direction from it to the segment before it, the opposite of where the tail points; `None` for a one-cell snake.
+pub fn tail_piece(snake: &Snake) -> Option<(Position, Direction)> {
     snake
         .segments()
         .iter()
         .rev()
         .zip(snake.segments().iter().rev().skip(1))
         .next()
-        .and_then(|(&tail, &neighbour)| direction_between(tail, neighbour))
+        .and_then(|(&tail, &neighbour)| Some((tail, direction_between(tail, neighbour)?)))
 }
 
 /// A body sprite with its clockwise rotation in radians.
@@ -77,6 +77,38 @@ pub fn body_pieces(snake: &Snake) -> Vec<(Position, Piece)> {
             Some((current, body_piece(to_previous, to_next)?))
         })
         .collect()
+}
+
+/// One of the sprites the snake is drawn with.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Sprite {
+    Head,
+    Body,
+    Corner,
+    Tail,
+}
+
+/// Every sprite of the snake with its cell and clockwise rotation in radians, in drawing order: body, tail, then the head on top.
+pub fn sprites(snake: &Snake) -> Vec<(Sprite, Position, f32)> {
+    let mut sprites: Vec<_> = body_pieces(snake)
+        .into_iter()
+        .map(|(position, piece)| body_sprite(position, piece))
+        .collect();
+
+    if let Some((tail, direction)) = tail_piece(snake) {
+        sprites.push((Sprite::Tail, tail, direction.angle()));
+    }
+
+    sprites.push((Sprite::Head, snake.head(), snake.direction().angle()));
+
+    sprites
+}
+
+fn body_sprite(position: Position, piece: Piece) -> (Sprite, Position, f32) {
+    match piece {
+        Piece::Straight(angle) => (Sprite::Body, position, angle),
+        Piece::Corner(angle) => (Sprite::Corner, position, angle),
+    }
 }
 
 #[cfg(test)]
