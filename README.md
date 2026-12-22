@@ -8,8 +8,6 @@ A Snake game in Rust, drawn with [macroquad](https://github.com/not-fl3/macroqua
 cargo run
 ```
 
-Run it from the repository folder: the game loads its sprites from `assets/`.
-
 ## Controls
 
 The arrow keys steer the snake and Space starts a new game after a game over.

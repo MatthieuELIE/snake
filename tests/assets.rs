@@ -59,12 +59,3 @@ fn every_grid_uses_only_the_palette() {
         }
     }
 }
-
-#[test]
-fn every_png_the_game_loads_exists() {
-    for name in SPRITES {
-        let path = assets().join(format!("{name}.png"));
-
-        assert!(path.is_file(), "{} is missing", path.display());
-    }
-}

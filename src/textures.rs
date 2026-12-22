@@ -9,27 +9,27 @@ pub struct Textures {
     pub corner: Texture2D,
 }
 
-pub async fn load() -> Result<Textures, macroquad::Error> {
-    let apple = load_pixel_art("assets/apple.png").await?;
-    let background = load_pixel_art("assets/background.png").await?;
-    let head = load_pixel_art("assets/head.png").await?;
-    let tail = load_pixel_art("assets/tail.png").await?;
-    let body = load_pixel_art("assets/body.png").await?;
-    let corner = load_pixel_art("assets/corner.png").await?;
+pub fn load() -> Textures {
+    let apple = load_pixel_art(include_bytes!("../assets/apple.png"));
+    let background = load_pixel_art(include_bytes!("../assets/background.png"));
+    let head = load_pixel_art(include_bytes!("../assets/head.png"));
+    let tail = load_pixel_art(include_bytes!("../assets/tail.png"));
+    let body = load_pixel_art(include_bytes!("../assets/body.png"));
+    let corner = load_pixel_art(include_bytes!("../assets/corner.png"));
 
-    Ok(Textures {
+    Textures {
         apple,
         background,
         head,
         tail,
         body,
         corner,
-    })
+    }
 }
 
-async fn load_pixel_art(path: &str) -> Result<Texture2D, macroquad::Error> {
-    let texture = load_texture(path).await?;
+fn load_pixel_art(bytes: &[u8]) -> Texture2D {
+    let texture = Texture2D::from_file_with_format(bytes, None);
     texture.set_filter(FilterMode::Nearest);
 
-    Ok(texture)
+    texture
 }
