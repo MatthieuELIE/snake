@@ -239,6 +239,101 @@ fn tick_into_the_top_wall_ends_the_game() {
 }
 
 #[test]
+fn tick_into_the_left_wall_ends_the_game() {
+    let snake = Snake::new(Position { x: 0, y: 10 }, 3, Direction::Left);
+
+    let game = playing(snake, None, 0).tick();
+
+    assert_eq!(game.status, Status::Over);
+}
+
+#[test]
+fn tick_into_the_bottom_wall_ends_the_game() {
+    let snake = Snake::new(
+        Position {
+            x: 10,
+            y: HEIGHT - 1,
+        },
+        3,
+        Direction::Down,
+    );
+
+    let game = playing(snake, None, 0).tick();
+
+    assert_eq!(game.status, Status::Over);
+}
+
+/// A snake one cell away from each wall, heading to it, with the cell along that wall in front of it.
+fn snakes_before_each_wall() -> [(Snake, Position); 4] {
+    let middle = 10;
+
+    [
+        (
+            Snake::new(
+                Position {
+                    x: WIDTH - 2,
+                    y: middle,
+                },
+                3,
+                Direction::Right,
+            ),
+            Position {
+                x: WIDTH - 1,
+                y: middle,
+            },
+        ),
+        (
+            Snake::new(Position { x: 1, y: middle }, 3, Direction::Left),
+            Position { x: 0, y: middle },
+        ),
+        (
+            Snake::new(Position { x: middle, y: 1 }, 3, Direction::Up),
+            Position { x: middle, y: 0 },
+        ),
+        (
+            Snake::new(
+                Position {
+                    x: middle,
+                    y: HEIGHT - 2,
+                },
+                3,
+                Direction::Down,
+            ),
+            Position {
+                x: middle,
+                y: HEIGHT - 1,
+            },
+        ),
+    ]
+}
+
+#[test]
+fn eating_the_apple_along_a_wall_grows_the_snake_and_keeps_playing() {
+    for (snake, edge) in snakes_before_each_wall() {
+        let direction = snake.direction();
+
+        let game = playing(snake, Some(edge), 0).tick();
+
+        assert_eq!(game.status, Status::Playing, "heading {direction:?}");
+        assert_eq!(game.snake.head(), edge, "heading {direction:?}");
+        assert_eq!(game.snake.segments().len(), 4, "heading {direction:?}");
+        assert_eq!(game.score, 1, "heading {direction:?}");
+    }
+}
+
+#[test]
+fn the_snake_dies_against_each_wall_after_eating_the_apple_along_it() {
+    for (snake, edge) in snakes_before_each_wall() {
+        let direction = snake.direction();
+
+        let game = playing(snake, Some(edge), 0).tick().tick();
+
+        assert_eq!(game.status, Status::Over, "heading {direction:?}");
+        assert_eq!(game.score, 1, "heading {direction:?}");
+    }
+}
+
+#[test]
 fn tick_onto_the_snake_ends_the_game() {
     let snake = Snake::new(Position { x: 10, y: 10 }, 5, Direction::Right)
         .turn(Direction::Up)
@@ -298,6 +393,27 @@ fn free_cells_are_not_under_the_snake() {
     let free = game.free_cells();
 
     assert!(game.snake.segments().iter().all(|s| !free.contains(s)));
+}
+
+#[test]
+fn free_cells_are_exactly_the_cells_off_the_snake() {
+    let snake = Snake::new(Position { x: 5, y: 7 }, 4, Direction::Up)
+        .turn(Direction::Right)
+        .step();
+    let game = playing(snake, None, 0);
+
+    let free = game.free_cells();
+
+    assert_eq!(free.len(), (WIDTH * HEIGHT) as usize - 4);
+
+    for y in 0..HEIGHT {
+        for x in 0..WIDTH {
+            let cell = Position { x, y };
+            let under_the_snake = game.snake.segments().contains(&cell);
+
+            assert_eq!(free.contains(&cell), !under_the_snake, "cell {cell:?}");
+        }
+    }
 }
 
 #[test]
