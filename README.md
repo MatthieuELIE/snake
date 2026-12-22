@@ -14,7 +14,11 @@ The arrow keys steer the snake and Space starts a new game after a game over.
 
 ## Sprites
 
-The sprites are text grids in `assets/src/`, which `tools/sprites.sh` turns into the PNG files of `assets/` with [ImageMagick](https://imagemagick.org).
+The sprites are drawn in code, in `assets/src/snake.px.js`. `tools/sprites.sh` turns them into the PNG files of `assets/` with [pxl](https://github.com/uilianks/pxl) and [ImageMagick](https://imagemagick.org):
+
+```sh
+PXL=path/to/pxl/bin/pxl.js tools/sprites.sh
+```
 
 ## License
 

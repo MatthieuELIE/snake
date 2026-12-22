@@ -1,32 +1,14 @@
 #!/usr/bin/env bash
-# Turn each text grid of assets/src/ into a PNG of assets/, one pixel per character.
+# Draw assets/src/snake.px.js with pxl and keep one still frame of each sprite in assets/.
 set -euo pipefail
 
+pxl="${PXL:?set PXL to the path of bin/pxl.js, from https://github.com/uilianks/pxl}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
-src="$root/assets/src"
-out="$root/assets"
+out="$(mktemp -d)"
+trap 'rm -r "$out"' EXIT
 
-xpm() {
-  local grid="$1"
-  local width height colours
-  width="$(head -n 1 "$grid" | tr -d '\n' | wc -c | tr -d ' ')"
-  height="$(wc -l <"$grid" | tr -d ' ')"
-  colours="$(($(wc -l <"$src/palette.txt") + 1))"
+node "$pxl" build "$root/assets/src/snake.px.js" --out "$out" --no-preview
 
-  echo '/* XPM */'
-  echo 'static char *sprite[] = {'
-  echo "\"$width $height $colours 1\","
-  echo '". c None",'
-  awk '{ printf "\"%s c %s\",\n", $1, $2 }' "$src/palette.txt"
-  awk '{ printf "\"%s\",\n", $0 }' "$grid"
-  echo '};'
-}
-
-for grid in "$src"/*.txt; do
-  name="$(basename "$grid" .txt)"
-  if [ "$name" = palette ]; then
-    continue
-  fi
-
-  xpm "$grid" | magick xpm:- -strip -define png:exclude-chunks=date,time "PNG32:$out/$name.png"
+for strip in "$out"/anims/*.png; do
+  magick "$strip" -crop 32x32+160+0 +repage -strip -define png:exclude-chunks=date,time "PNG32:$root/assets/$(basename "$strip")"
 done
