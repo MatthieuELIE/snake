@@ -8,13 +8,7 @@ A Snake game in Rust, drawn with [macroquad](https://github.com/not-fl3/macroqua
 cargo run
 ```
 
-## Check
-
-```sh
-cargo test
-cargo clippy --all-targets -- -D warnings
-cargo fmt --check
-```
+Run it from the repository folder: the game loads its sprites from `assets/`.
 
 ## Controls
 
@@ -22,4 +16,8 @@ The arrow keys steer the snake and Space starts a new game after a game over.
 
 ## Sprites
 
-Each sprite is a 32×32 text grid in `assets/src/`, one character per pixel, `.` for transparent, with the colours shared in `assets/src/palette.txt`. `tools/sprites.sh` turns the grids into the PNG files in `assets/` and needs [ImageMagick](https://imagemagick.org).
+The sprites are text grids in `assets/src/`, which `tools/sprites.sh` turns into the PNG files of `assets/` with [ImageMagick](https://imagemagick.org).
+
+## License
+
+MIT, see [LICENSE](LICENSE).
