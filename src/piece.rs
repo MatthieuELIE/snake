@@ -4,28 +4,13 @@ use crate::direction::Direction;
 use crate::position::Position;
 use crate::snake::Snake;
 
-pub fn direction_between(from: Position, to: Position) -> Option<Direction> {
-    let dx = to.x - from.x;
-    let dy = to.y - from.y;
-
-    match (dx, dy) {
-        (0, -1) => Some(Direction::Up),
-        (0, 1) => Some(Direction::Down),
-        (-1, 0) => Some(Direction::Left),
-        (1, 0) => Some(Direction::Right),
-        _ => None,
-    }
-}
-
 /// The tail's cell, with the direction from it to the segment before it, the opposite of where the tail points; `None` for a one-cell snake.
 pub fn tail_piece(snake: &Snake) -> Option<(Position, Direction)> {
-    snake
-        .segments()
-        .iter()
-        .rev()
-        .zip(snake.segments().iter().rev().skip(1))
-        .next()
-        .and_then(|(&tail, &neighbour)| Some((tail, direction_between(tail, neighbour)?)))
+    let mut from_tail = snake.segments().iter().rev().copied();
+    let tail = from_tail.next()?;
+    let neighbour = from_tail.next()?;
+
+    Some((tail, tail.direction_to(neighbour)?))
 }
 
 /// A body sprite with its clockwise rotation in radians.
@@ -65,18 +50,18 @@ pub fn body_piece(to_previous: Direction, to_next: Direction) -> Option<Piece> {
 
 /// Every segment between the head and the tail with its sprite, from head to tail.
 pub fn body_pieces(snake: &Snake) -> Vec<(Position, Piece)> {
-    snake
-        .segments()
-        .iter()
-        .zip(snake.segments().iter().skip(1))
-        .zip(snake.segments().iter().skip(2))
-        .filter_map(|((&before, &current), &after)| {
-            let to_previous = direction_between(current, before)?;
-            let to_next = direction_between(current, after)?;
+    let segments = snake.segments();
 
-            Some((current, body_piece(to_previous, to_next)?))
-        })
+    (1..segments.len() - 1)
+        .filter_map(|i| piece_at(segments[i - 1], segments[i], segments[i + 1]))
         .collect()
+}
+
+fn piece_at(before: Position, current: Position, after: Position) -> Option<(Position, Piece)> {
+    let to_previous = current.direction_to(before)?;
+    let to_next = current.direction_to(after)?;
+
+    Some((current, body_piece(to_previous, to_next)?))
 }
 
 /// One of the sprites the snake is drawn with.

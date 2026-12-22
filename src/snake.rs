@@ -3,7 +3,7 @@ use std::collections::VecDeque;
 use crate::direction::Direction;
 use crate::position::Position;
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Snake {
     body: VecDeque<Position>,
     direction: Direction,
@@ -52,10 +52,7 @@ impl Snake {
 
     pub fn turn(&self, direction: Direction) -> Self {
         if direction == self.direction.opposite() {
-            return Self {
-                body: self.body.clone(),
-                ..*self
-            };
+            return self.clone();
         }
 
         Self {
