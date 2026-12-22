@@ -1,6 +1,6 @@
 # snake
 
-A Snake game in Rust, drawn with [macroquad](https://github.com/not-fl3/macroquad). I'm writing it by hand to learn Rust, one small step at a time, so the history reads as a list of what I learned.
+A Snake game in Rust, drawn with [macroquad](https://github.com/not-fl3/macroquad).
 
 ## Run
 
