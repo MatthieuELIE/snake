@@ -27,6 +27,20 @@ impl Position {
             },
         }
     }
+
+    /// The step that leads from this cell to `other`; `None` unless `other` is a direct neighbour.
+    pub fn direction_to(self, other: Position) -> Option<Direction> {
+        let dx = other.x - self.x;
+        let dy = other.y - self.y;
+
+        match (dx, dy) {
+            (0, -1) => Some(Direction::Up),
+            (0, 1) => Some(Direction::Down),
+            (-1, 0) => Some(Direction::Left),
+            (1, 0) => Some(Direction::Right),
+            _ => None,
+        }
+    }
 }
 
 #[cfg(test)]

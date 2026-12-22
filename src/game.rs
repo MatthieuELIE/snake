@@ -48,36 +48,47 @@ impl Game {
         self
     }
 
-    pub fn tick(mut self) -> Self {
+    pub fn tick(self) -> Self {
         if self.status == Status::Over || self.status == Status::Won {
             return self;
         }
 
-        let game = match self.wanted.pop_front() {
+        self.take_wanted_turn().advance().end_if_lost()
+    }
+
+    fn take_wanted_turn(mut self) -> Self {
+        match self.wanted.pop_front() {
             Some(direction) => self.turn(direction),
             None => self,
-        };
+        }
+    }
 
-        let snake = game.snake.step();
-        let next = if game.apple == Some(snake.head()) {
-            Self {
-                snake: game.snake.grow(),
-                apple: None,
-                score: game.score + 1,
-                ..game
-            }
-        } else {
-            Self { snake, ..game }
-        };
-
-        if next.snake.hits_wall(WIDTH, HEIGHT) || next.snake.bites_itself() {
+    fn advance(self) -> Self {
+        let next_head = self.snake.head().step(self.snake.direction());
+        if self.apple == Some(next_head) {
             return Self {
-                status: Status::Over,
-                ..next
+                snake: self.snake.grow(),
+                apple: None,
+                score: self.score + 1,
+                ..self
             };
         }
 
-        next
+        Self {
+            snake: self.snake.step(),
+            ..self
+        }
+    }
+
+    fn end_if_lost(self) -> Self {
+        if self.snake.hits_wall(WIDTH, HEIGHT) || self.snake.bites_itself() {
+            return Self {
+                status: Status::Over,
+                ..self
+            };
+        }
+
+        self
     }
 
     pub fn place_apple(self, pick: impl Fn(usize) -> usize) -> Self {
