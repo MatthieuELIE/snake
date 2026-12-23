@@ -73,27 +73,32 @@ pub enum Sprite {
     Tail,
 }
 
-/// Every sprite of the snake with its cell and clockwise rotation in radians, in drawing order: body, tail, then the head on top.
-pub fn sprites(snake: &Snake) -> Vec<(Sprite, Position, f32)> {
+/// Every sprite of the snake with its cell, clockwise rotation in radians and rank behind the head (0), in drawing order: body, tail, then the head on top.
+pub fn sprites(snake: &Snake) -> Vec<(Sprite, Position, f32, usize)> {
     let mut sprites: Vec<_> = body_pieces(snake)
         .into_iter()
-        .map(|(position, piece)| body_sprite(position, piece))
+        .zip(1..)
+        .map(|((position, piece), rank)| body_sprite(position, piece, rank))
         .collect();
 
     if let Some((tail, direction)) = tail_piece(snake) {
-        sprites.push((Sprite::Tail, tail, direction.angle()));
+        let rank = snake.segments().len() - 1;
+
+        sprites.push((Sprite::Tail, tail, direction.angle(), rank));
     }
 
-    sprites.push((Sprite::Head, snake.head(), snake.direction().angle()));
+    sprites.push((Sprite::Head, snake.head(), snake.direction().angle(), 0));
 
     sprites
 }
 
-fn body_sprite(position: Position, piece: Piece) -> (Sprite, Position, f32) {
-    match piece {
-        Piece::Straight(angle) => (Sprite::Body, position, angle),
-        Piece::Corner(angle) => (Sprite::Corner, position, angle),
-    }
+fn body_sprite(position: Position, piece: Piece, rank: usize) -> (Sprite, Position, f32, usize) {
+    let (sprite, angle) = match piece {
+        Piece::Straight(angle) => (Sprite::Body, angle),
+        Piece::Corner(angle) => (Sprite::Corner, angle),
+    };
+
+    (sprite, position, angle, rank)
 }
 
 #[cfg(test)]

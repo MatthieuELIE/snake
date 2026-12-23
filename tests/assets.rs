@@ -1,7 +1,14 @@
 use std::fs;
 use std::path::Path;
 
-const SPRITES: [&str; 6] = ["apple", "background", "body", "corner", "head", "tail"];
+const STRIPS: [(&str, u32); 6] = [
+    ("apple", 16),
+    ("background", 32),
+    ("body", 16),
+    ("corner", 16),
+    ("head", 48),
+    ("tail", 48),
+];
 const SIZE: u32 = 32;
 
 /// Width and height of a PNG, read from its header.
@@ -16,8 +23,8 @@ fn dimensions(name: &str) -> (u32, u32) {
 }
 
 #[test]
-fn every_sprite_is_32_by_32() {
-    for name in SPRITES {
-        assert_eq!(dimensions(name), (SIZE, SIZE), "{name}.png");
+fn every_sprite_is_a_strip_of_32_by_32_frames() {
+    for (name, frames) in STRIPS {
+        assert_eq!(dimensions(name), (frames * SIZE, SIZE), "{name}.png");
     }
 }

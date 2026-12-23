@@ -42,7 +42,7 @@ async fn main() {
             game = game.tick();
         }
 
-        render::draw(&game, &textures);
+        render::draw(&game, &textures, get_time());
         next_frame().await;
     }
 }
