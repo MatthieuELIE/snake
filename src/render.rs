@@ -1,5 +1,6 @@
 use macroquad::prelude::*;
 
+use snake::animation;
 use snake::game::{Game, HEIGHT, Status, WIDTH};
 use snake::hud;
 use snake::piece::{self, Sprite};
@@ -14,9 +15,9 @@ pub const WINDOW_WIDTH: i32 = WIDTH * CELL;
 pub const WINDOW_HEIGHT: i32 = HEIGHT * CELL;
 const FONT_SIZE: u16 = 18;
 
-pub fn draw(game: &Game, textures: &Textures) {
-    draw_board(game, textures);
-    draw_snake(game.snake(), textures);
+pub fn draw(game: &Game, textures: &Textures, time: f64) {
+    draw_board(game, textures, time);
+    draw_snake(game.snake(), textures, time);
     draw_score(game.score());
 
     if let Some(text) = end_text(game.status(), game.score()) {
@@ -24,21 +25,21 @@ pub fn draw(game: &Game, textures: &Textures) {
     }
 }
 
-fn draw_board(game: &Game, textures: &Textures) {
+fn draw_board(game: &Game, textures: &Textures, time: f64) {
     for y in 0..HEIGHT {
         for x in 0..WIDTH {
-            draw_sprite(Position { x, y }, &textures.background);
+            draw_sprite(Position { x, y }, &textures.background, 0.0, time, 0);
         }
     }
 
     if let Some(apple) = game.apple() {
-        draw_sprite(apple, &textures.apple);
+        draw_sprite(apple, &textures.apple, 0.0, time, 0);
     }
 }
 
-fn draw_snake(snake: &Snake, textures: &Textures) {
-    for (sprite, position, rotation) in piece::sprites(snake) {
-        draw_rotated_sprite(position, texture(textures, sprite), rotation);
+fn draw_snake(snake: &Snake, textures: &Textures, time: f64) {
+    for (sprite, position, rotation, rank) in piece::sprites(snake) {
+        draw_sprite(position, texture(textures, sprite), rotation, time, rank);
     }
 }
 
@@ -78,13 +79,7 @@ fn draw_centered_text(text: &str) {
     );
 }
 
-fn draw_sprite(position: Position, texture: &Texture2D) {
-    let (x, y) = cell_origin(position);
-
-    draw_texture(texture, x, y, WHITE);
-}
-
-fn draw_rotated_sprite(position: Position, texture: &Texture2D, rotation: f32) {
+fn draw_sprite(position: Position, texture: &Texture2D, rotation: f32, time: f64, rank: usize) {
     let (x, y) = cell_origin(position);
 
     draw_texture_ex(
@@ -94,9 +89,18 @@ fn draw_rotated_sprite(position: Position, texture: &Texture2D, rotation: f32) {
         WHITE,
         DrawTextureParams {
             rotation,
+            source: Some(frame_source(texture.width(), time, rank)),
             ..Default::default()
         },
     );
+}
+
+/// The part of a strip `strip_width` pixels wide that holds the frame to show.
+fn frame_source(strip_width: f32, time: f64, rank: usize) -> Rect {
+    let count = (strip_width / CELL_SIZE) as usize;
+    let x = animation::frame(time, rank, count) as f32 * CELL_SIZE;
+
+    Rect::new(x, 0.0, CELL_SIZE, CELL_SIZE)
 }
 
 fn cell_origin(position: Position) -> (f32, f32) {

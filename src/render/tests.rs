@@ -29,3 +29,36 @@ fn end_text_of_a_lost_game_is_the_game_over_text() {
 fn end_text_of_a_won_game_is_the_win_text() {
     assert_eq!(end_text(Status::Won, 397), Some(hud::won_text(397)));
 }
+
+#[test]
+fn frame_source_of_the_first_frame_is_the_left_of_the_strip() {
+    assert_eq!(frame_source(512.0, 0.0, 0), Rect::new(0.0, 0.0, 32.0, 32.0));
+}
+
+#[test]
+fn frame_source_moves_one_cell_right_per_frame() {
+    assert_eq!(
+        frame_source(512.0, 0.35, 0),
+        Rect::new(96.0, 0.0, 32.0, 32.0)
+    );
+}
+
+#[test]
+fn frame_source_of_a_segment_behind_the_head_is_earlier_in_the_strip() {
+    assert_eq!(
+        frame_source(512.0, 0.55, 1),
+        Rect::new(96.0, 0.0, 32.0, 32.0)
+    );
+}
+
+#[test]
+fn frame_source_counts_the_frames_from_the_width_of_the_strip() {
+    assert_eq!(
+        frame_source(512.0, 1.65, 0),
+        Rect::new(0.0, 0.0, 32.0, 32.0)
+    );
+    assert_eq!(
+        frame_source(1536.0, 1.65, 0),
+        Rect::new(512.0, 0.0, 32.0, 32.0)
+    );
+}

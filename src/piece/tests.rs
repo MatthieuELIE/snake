@@ -180,9 +180,9 @@ fn sprites_of_a_straight_snake_are_body_tail_then_head() {
     assert_eq!(
         sprites(&snake),
         [
-            (Sprite::Body, Position { x: 9, y: 10 }, 0.0),
-            (Sprite::Tail, Position { x: 8, y: 10 }, 0.0),
-            (Sprite::Head, CENTER, 0.0),
+            (Sprite::Body, Position { x: 9, y: 10 }, 0.0, 1),
+            (Sprite::Tail, Position { x: 8, y: 10 }, 0.0, 2),
+            (Sprite::Head, CENTER, 0.0, 0),
         ]
     );
 }
@@ -196,9 +196,9 @@ fn sprites_give_the_corner_sprite_and_its_angle() {
     assert_eq!(
         sprites(&snake),
         [
-            (Sprite::Corner, CENTER, FRAC_PI_2),
-            (Sprite::Tail, Position { x: 9, y: 10 }, 0.0),
-            (Sprite::Head, Position { x: 10, y: 9 }, FRAC_PI_2 * 3.0),
+            (Sprite::Corner, CENTER, FRAC_PI_2, 1),
+            (Sprite::Tail, Position { x: 9, y: 10 }, 0.0, 2),
+            (Sprite::Head, Position { x: 10, y: 9 }, FRAC_PI_2 * 3.0, 0),
         ]
     );
 }
@@ -209,7 +209,7 @@ fn sprites_give_the_vertical_body_its_angle() {
 
     assert_eq!(
         sprites(&snake)[0],
-        (Sprite::Body, Position { x: 10, y: 9 }, FRAC_PI_2)
+        (Sprite::Body, Position { x: 10, y: 9 }, FRAC_PI_2, 1)
     );
 }
 
@@ -219,7 +219,7 @@ fn sprites_turn_the_tail_toward_its_neighbour() {
 
     assert_eq!(
         sprites(&snake)[1],
-        (Sprite::Tail, Position { x: 12, y: 10 }, PI)
+        (Sprite::Tail, Position { x: 12, y: 10 }, PI, 2)
     );
 }
 
@@ -229,7 +229,27 @@ fn sprites_turn_the_head_to_the_direction_of_the_snake() {
 
     assert_eq!(
         sprites(&snake).last(),
-        Some(&(Sprite::Head, CENTER, FRAC_PI_2))
+        Some(&(Sprite::Head, CENTER, FRAC_PI_2, 0))
+    );
+}
+
+#[test]
+fn sprites_rank_each_segment_by_its_distance_from_the_head() {
+    let snake = Snake::new(CENTER, 4, Direction::Right);
+
+    let ranks: Vec<_> = sprites(&snake)
+        .into_iter()
+        .map(|(sprite, _, _, rank)| (sprite, rank))
+        .collect();
+
+    assert_eq!(
+        ranks,
+        [
+            (Sprite::Body, 1),
+            (Sprite::Body, 2),
+            (Sprite::Tail, 3),
+            (Sprite::Head, 0),
+        ]
     );
 }
 
@@ -237,5 +257,5 @@ fn sprites_turn_the_head_to_the_direction_of_the_snake() {
 fn sprites_of_a_one_cell_snake_are_only_the_head() {
     let snake = Snake::new(CENTER, 1, Direction::Right);
 
-    assert_eq!(sprites(&snake), [(Sprite::Head, CENTER, 0.0)]);
+    assert_eq!(sprites(&snake), [(Sprite::Head, CENTER, 0.0, 0)]);
 }
